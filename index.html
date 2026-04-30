@@ -214,15 +214,24 @@ function renderSplits(){
   DATA.forEach(function(c){tipos[c.tipo_norm||'']++});
   var max=Math.max(tipos.FIXO,tipos.VARIAVEL,tipos.MISTO,tipos['']);
   var html='';
-  function row(name,n,cls){
+  function row(name,n,cls,key){
     var pct=max?(n*100/max):0;
-    html+='<div class="split-row"><div class="split-name">'+name+'</div><div class="split-bar"><div class="split-bar-fill '+cls+'" style="width:'+Math.max(pct,3)+'%">'+(n>0?n:'')+'</div></div><div class="split-count">'+n+'</div></div>';
+    var active=filters.tipo===key?' style="outline:2px solid #4f46e5;border-radius:6px"':'';
+    html+='<div class="split-row clickable" data-tipo="'+key+'"'+active+' style="cursor:pointer"><div class="split-name">'+name+'</div><div class="split-bar"><div class="split-bar-fill '+cls+'" style="width:'+Math.max(pct,3)+'%">'+(n>0?n:'')+'</div></div><div class="split-count">'+n+'</div></div>';
   }
-  row('Fixo',tipos.FIXO,'bar-fixo');
-  row('Variável',tipos.VARIAVEL,'bar-var');
-  row('Misto',tipos.MISTO,'bar-misto');
-  if(tipos[''])row('S/ class.',tipos[''],'bar-misto');
+  row('Fixo',tipos.FIXO,'bar-fixo','FIXO');
+  row('Variável',tipos.VARIAVEL,'bar-var','VARIAVEL');
+  row('Misto',tipos.MISTO,'bar-misto','MISTO');
+  if(tipos[''])row('S/ class.',tipos[''],'bar-misto','_empty');
   document.getElementById('splitTipo').innerHTML=html;
+  document.querySelectorAll('#splitTipo .clickable').forEach(function(el){
+    el.addEventListener('click',function(){
+      var k=el.dataset.tipo;
+      filters.tipo=(filters.tipo===k?'':k);
+      document.getElementById('filterTipo').value=filters.tipo;
+      renderSplits();render();
+    });
+  });
   
   // Top clients
   var clientCount={};
@@ -232,9 +241,18 @@ function renderSplits(){
   var html2='';
   topClients.forEach(function(c){
     var pct=(c.n*100/maxC);
-    html2+='<div class="split-row"><div class="split-name" style="min-width:120px;font-size:11px">'+esc(c.name)+'</div><div class="split-bar"><div class="split-bar-fill bar-fixo" style="width:'+Math.max(pct,5)+'%">'+c.n+'</div></div></div>';
+    var active=filters.search===c.name.toLowerCase()?' style="outline:2px solid #4f46e5;border-radius:6px;cursor:pointer"':' style="cursor:pointer"';
+    html2+='<div class="split-row clickable-client" data-cliente="'+esc(c.name)+'"'+active+'><div class="split-name" style="min-width:120px;font-size:11px">'+esc(c.name)+'</div><div class="split-bar"><div class="split-bar-fill bar-fixo" style="width:'+Math.max(pct,5)+'%">'+c.n+'</div></div></div>';
   });
   document.getElementById('splitCliente').innerHTML=html2;
+  document.querySelectorAll('#splitCliente .clickable-client').forEach(function(el){
+    el.addEventListener('click',function(){
+      var name=el.dataset.cliente.toLowerCase();
+      filters.search=(filters.search===name?'':name);
+      document.getElementById('searchBox').value=filters.search?el.dataset.cliente:'';
+      renderSplits();render();
+    });
+  });
 }
 
 function filtered(){
